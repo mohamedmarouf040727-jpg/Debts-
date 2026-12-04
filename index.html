@@ -86,6 +86,31 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 16px
 .toast{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 .tabs[hidden]{display:none}
+.fld{margin-bottom:10px}
+.fld label{display:block;font-size:13px;color:var(--muted);margin:0 0 4px}
+.fld .seg{margin-bottom:0}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto;gap:8px;margin-bottom:8px}
+.prow input{min-width:0;padding:10px 8px;font-size:15px}
+.prow button{background:var(--field);color:var(--owe);border:1px solid var(--line);padding:8px 12px;font-size:14px}
+.ehint{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 16px}
+.head h1{margin:0}
+.head .mini{display:inline-flex;align-items:center;gap:6px}
+#calcDlg{width:min(340px,94vw)}
+.calc{padding:16px}
+.cdisp{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px;text-align:right;min-height:84px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.cexpr{font-size:16px;color:var(--muted);min-height:24px;word-break:break-all}
+.cres{font-size:32px;font-weight:800;line-height:1.2;word-break:break-all}
+.ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ckeys button{padding:0;height:54px;font-size:22px;font-weight:700;background:var(--field);color:var(--ink);border:1px solid var(--line)}
+.ckeys .fn{color:var(--muted)}
+.ckeys .op{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.ckeys .eq{background:#1f9d55;color:#fff;border-color:#1f9d55}
+.ckeys .wide{grid-column:span 2}
+.cuse{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.cuse button{flex:1 1 40%;background:var(--field);color:var(--ink);border:1px solid var(--line);font-size:14px;padding:10px 8px}
+.cuse button:disabled{opacity:.45;cursor:default}
+.cuse .main{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
 .paper{background:#fff;color:#14263a;--ink:#14263a;--muted:#5b6b7e;--line:#cfd8e0;--field:#f1f4f7;--surface:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}
 .paper .st-sum div,.sheet .st-sum div{color:#14263a}
 .shop{font-size:18px;font-weight:800;color:var(--muted);margin-bottom:6px}
@@ -146,7 +171,10 @@ table.st{width:100%;border-collapse:collapse;font-size:13px}
 </head>
 <body>
 <div class="wrap">
-  <h1>دفتر الديون</h1>
+  <div class="head">
+    <h1>دفتر الديون</h1>
+    <button class="mini" id="calcOpen"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="5.5" width="8" height="3.5" rx="1" fill="currentColor"/><circle cx="9" cy="13" r="1.2" fill="currentColor"/><circle cx="12" cy="13" r="1.2" fill="currentColor"/><circle cx="15" cy="13" r="1.2" fill="currentColor"/><circle cx="9" cy="17" r="1.2" fill="currentColor"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/><circle cx="15" cy="17" r="1.2" fill="currentColor"/></svg>آلة حاسبة</button>
+  </div>
 
   <div class="summary">
     <div class="sum owed"><small>ليّ عند الناس</small><b id="sumOwed">0</b></div>
@@ -205,8 +233,35 @@ table.st{width:100%;border-collapse:collapse;font-size:13px}
     <button class="mini" id="bkImport">استرجاع نسخة</button>
     <input type="file" id="bkFile" accept="application/json,.json" hidden>
   </div>
+  <div class="cur" style="font-size:12px">الإصدار 8</div>
 </div>
 <dialog id="stDlg" aria-label="كشف حساب"><div class="st-in" id="stBody"></div></dialog>
+<dialog id="editDlg" aria-label="تعديل"><div class="st-in" id="editBody"></div></dialog>
+<dialog id="calcDlg" aria-label="آلة حاسبة">
+  <div class="calc">
+    <div class="cdisp" dir="ltr"><div class="cexpr" id="cExpr"></div><div class="cres" id="cRes">0</div></div>
+    <div class="ckeys" dir="ltr">
+      <button class="fn" data-k="C" aria-label="مسح الكل">C</button>
+      <button class="fn" data-k="B" aria-label="حذف آخر رقم">⌫</button>
+      <button class="fn" data-k="%">%</button>
+      <button class="op" data-k="÷" aria-label="قسمة">÷</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button class="op" data-k="×" aria-label="ضرب">×</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button class="op" data-k="−" aria-label="طرح">−</button>
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button class="op" data-k="+" aria-label="جمع">+</button>
+      <button class="wide" data-k="0">0</button>
+      <button data-k=".">.</button>
+      <button class="eq" data-k="=" aria-label="يساوي">=</button>
+    </div>
+    <div class="cuse">
+      <button class="main" id="cUseAmt">حط في المبلغ</button>
+      <button id="cUsePay" hidden>حط في الدفعة</button>
+      <button id="cClose">إغلاق</button>
+    </div>
+  </div>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 <div class="sendbar" id="sendBar" role="status" hidden>
   <span>اتضافت الفاتورة</span>
@@ -303,6 +358,7 @@ function render(){
         ${d.payments.length ? `<button data-a="hist" data-id="${d.id}">الدفعات (${d.payments.length})</button>` : ''}
         ${d.dir === 'owed' ? `<button data-a="invdoc" data-id="${d.id}">صورة / PDF</button><button data-a="inv" data-id="${d.id}">ابعت الفاتورة</button>` : ''}
         <button data-a="stmt" data-id="${d.id}">كشف حساب</button>
+        <button data-a="edit" data-id="${d.id}">تعديل</button>
         <button class="del" data-a="del" data-id="${d.id}">حذف</button>
       </div>
       ${openPay === d.id ? `
@@ -713,6 +769,7 @@ $('list').addEventListener('click', e => {
   if (a === 'stmt'){ openStatement(key(d.name)); }
   else if (a === 'inv'){ sendInvoice(d.id); }
   else if (a === 'invdoc'){ openInvoice(d.id); }
+  else if (a === 'edit'){ openEdit(d.id); }
   else if (a === 'wachat'){ openChat(key(d.name)); }
   else if (a === 'pay'){ openPay = openPay === d.id ? null : d.id; render(); }
   else if (a === 'hist'){ openHist = openHist === d.id ? null : d.id; render(); }
@@ -756,6 +813,188 @@ $('cc').addEventListener('input', e => { countryCode = e.target.value.replace(/\
 $('cur').addEventListener('input', e => { currency = e.target.value.trim() || 'ج.م'; save(); render(); });
 
 $('date').value = today();
+/* ---------- edit an invoice / debt ---------- */
+let editId = null, editPhone = '';
+function openEdit(id){
+  const d = debts.find(x => x.id === id); if (!d) return;
+  editId = id;
+  editPhone = phoneOf(key(d.name));
+  $('editBody').innerHTML = `
+    <h2>تعديل ${d.dir === 'owed' ? 'فاتورة #' + d.no : 'دين'}</h2>
+    <div class="fld"><div class="seg">
+      <label><input type="radio" name="edir" value="owed" ${d.dir === 'owed' ? 'checked' : ''}><span>فاتورة</span></label>
+      <label><input type="radio" name="edir" value="owe" ${d.dir === 'owe' ? 'checked' : ''}><span>أنا استلفت</span></label>
+    </div></div>
+    <div class="fld"><label for="eName">الاسم</label><input type="text" id="eName" value="${esc(d.name)}" autocomplete="off"></div>
+    <div class="row">
+      <div class="fld"><label for="eAmount">المبلغ</label><input type="number" id="eAmount" value="${d.amount}" inputmode="decimal" min="0" step="any"></div>
+      <div class="fld"><label for="eDate">التاريخ</label><input type="date" id="eDate" value="${esc(d.date)}"></div>
+    </div>
+    <div class="fld"><label for="eNote">ملاحظة</label><input type="text" id="eNote" value="${esc(d.note || '')}" autocomplete="off"></div>
+    <div class="fld"><label for="ePhone">رقم واتساب العميل</label><input type="text" id="ePhone" value="${esc(editPhone)}" inputmode="tel" dir="ltr" style="text-align:right" autocomplete="off"></div>
+    ${d.payments.length ? `<div class="ehint">الدفعات (احذف أو عدّل، والتغيير مش بيتحفظ غير لما تضغط حفظ)</div>
+      ${d.payments.map(p => `<div class="prow">
+        <input type="number" class="pAmt" value="${p.amount}" inputmode="decimal" min="0" step="any" aria-label="مبلغ الدفعة">
+        <input type="date" class="pDate" value="${esc(p.date)}" aria-label="تاريخ الدفعة">
+        <button data-e="pdel">حذف</button></div>`).join('')}` : ''}
+    <div class="st-acts">
+      <button class="main" data-e="save">حفظ التعديل</button>
+      <button data-e="cancel">إلغاء</button>
+    </div>
+    <div class="st-msg" id="editMsg" role="status"></div>`;
+  $('editDlg').showModal();
+}
+function saveEdit(){
+  const d = debts.find(x => x.id === editId); if (!d) return;
+  const msg = m => { $('editMsg').textContent = m; };
+  const name = $('eName').value.trim();
+  const amount = parseFloat($('eAmount').value);
+  if (!name){ msg('اكتب الاسم'); return; }
+  if (!(amount > 0)){ msg('اكتب مبلغ أكبر من صفر'); return; }
+  const pays = [];
+  for (const r of document.querySelectorAll('#editBody .prow')){
+    const a = parseFloat(r.querySelector('.pAmt').value);
+    if (!(a > 0)){ msg('مبلغ إحدى الدفعات مش صحيح'); return; }
+    pays.push({amount:a, date:r.querySelector('.pDate').value || today()});
+  }
+  const total = +pays.reduce((s,p) => s + p.amount, 0).toFixed(2);
+  if (total > amount){ msg('المدفوع (' + fmtN(total) + ') أكبر من مبلغ الفاتورة'); return; }
+  d.name = name; d.amount = amount;
+  d.note = $('eNote').value.trim();
+  d.date = $('eDate').value || d.date;
+  d.dir = document.querySelector('input[name=edir]:checked').value;
+  d.payments = pays;
+  const ph = $('ePhone').value.trim();
+  if (ph !== editPhone) setPhone(key(name), ph);
+  else if (ph && !phoneOf(key(name))) d.phone = ph;
+  openHist = null;
+  save(); render();
+  $('editDlg').close();
+  toast('اتحفظ التعديل');
+}
+$('editBody').addEventListener('click', e => {
+  const b = e.target.closest('button[data-e]'); if (!b) return;
+  if (b.dataset.e === 'save') saveEdit();
+  else if (b.dataset.e === 'cancel') $('editDlg').close();
+  else if (b.dataset.e === 'pdel') b.closest('.prow').remove();
+});
+$('editDlg').addEventListener('click', e => { if (e.target === $('editDlg')) $('editDlg').close(); });
+
+/* ---------- calculator ---------- */
+let cExpr = '', cDone = false;
+const C_OPS = '+−×÷';
+
+/* safe evaluator (no eval). "200+10%" adds 10% of 200, like a shop calculator */
+function calcEval(expr){
+  const s = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+  let i = 0;
+  const fail = () => { throw new Error('bad'); };
+  function num(){
+    const st = i;
+    while (i < s.length && /[0-9.]/.test(s[i])) i++;
+    if (st === i) fail();
+    let v = parseFloat(s.slice(st, i));
+    if (isNaN(v)) fail();
+    let pct = false;
+    while (s[i] === '%'){ v /= 100; pct = true; i++; }
+    return {v, pct};
+  }
+  function unary(){ if (s[i] === '-'){ i++; const x = unary(); return {v:-x.v, pct:x.pct}; } return num(); }
+  function term(){
+    let a = unary(), single = true;
+    while (s[i] === '*' || s[i] === '/'){
+      const op = s[i++], b = unary(); single = false;
+      if (op === '*') a = {v:a.v * b.v, pct:false};
+      else { if (b.v === 0) fail(); a = {v:a.v / b.v, pct:false}; }
+    }
+    return {v:a.v, pct: single && a.pct};
+  }
+  function sum(){
+    let a = term().v;
+    while (s[i] === '+' || s[i] === '-'){
+      const op = s[i++], t = term();
+      const b = t.pct ? a * t.v : t.v;
+      a = op === '+' ? a + b : a - b;
+    }
+    return a;
+  }
+  const v = sum();
+  if (i !== s.length || !isFinite(v)) fail();
+  return Number(v.toFixed(8));
+}
+function calcValue(){
+  let e = cExpr;
+  while (e && C_OPS.includes(e[e.length - 1])) e = e.slice(0, -1);
+  if (!e) return null;
+  try { return calcEval(e); } catch(err){ return null; }
+}
+const calcFmt = v => Number(v).toLocaleString('en-US', {maximumFractionDigits:8});
+
+function calcRender(){
+  $('cExpr').textContent = cExpr.replace(/([+−×÷])/g, ' $1 ');
+  const v = calcValue();
+  $('cRes').textContent = cExpr === '' ? '0' : v === null ? '—' : calcFmt(v);
+  $('cUseAmt').disabled = !(v > 0);
+  $('cUsePay').disabled = !(v > 0);
+}
+function calcPress(k){
+  const last = cExpr[cExpr.length - 1];
+  const curNum = cExpr.split(/[+−×÷]/).pop();
+  if (k === 'C'){ cExpr = ''; cDone = false; }
+  else if (k === 'B'){ cExpr = cExpr.slice(0, -1); cDone = false; }
+  else if (k === '='){
+    const v = calcValue();
+    if (v !== null){ cExpr = (v < 0 ? '−' : '') + String(Math.abs(v)); cDone = true; }
+  }
+  else if (/[0-9]/.test(k)){
+    if (cDone){ cExpr = ''; cDone = false; }
+    cExpr += k;
+  }
+  else if (k === '.'){
+    if (cDone){ cExpr = ''; cDone = false; }
+    if (curNum.includes('.')) return;
+    cExpr += (curNum === '' || curNum === '%') ? '0.' : '.';
+  }
+  else if (k === '%'){
+    if (last && /[0-9%]/.test(last)){ cExpr += '%'; cDone = false; }
+  }
+  else if (C_OPS.includes(k)){
+    cDone = false;
+    if (cExpr === ''){ if (k === '−') cExpr = '−'; }
+    else if (cExpr === '−'){ /* wait for a number */ }
+    else if (C_OPS.includes(last)) cExpr = cExpr.slice(0, -1) + k;
+    else cExpr += k;
+  }
+  calcRender();
+}
+function calcUse(targetId){
+  const v = calcValue();
+  const el = $(targetId);
+  if (!el || !(v > 0)) return;
+  el.value = Number(v.toFixed(2));
+  $('calcDlg').close();
+  el.scrollIntoView({block:'center'});
+  el.focus();
+}
+$('calcOpen').addEventListener('click', () => {
+  $('cUsePay').hidden = !$('payAmt');
+  calcRender();
+  if (!$('calcDlg').open) $('calcDlg').showModal();
+});
+$('calcDlg').querySelector('.ckeys').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (b) calcPress(b.dataset.k);
+});
+$('cUseAmt').addEventListener('click', () => calcUse('amount'));
+$('cUsePay').addEventListener('click', () => calcUse('payAmt'));
+$('cClose').addEventListener('click', () => $('calcDlg').close());
+$('calcDlg').addEventListener('click', e => { if (e.target === $('calcDlg')) $('calcDlg').close(); });
+document.addEventListener('keydown', e => {
+  if (!$('calcDlg').open || e.ctrlKey || e.metaKey || e.altKey) return;
+  const map = {'*':'×', 'x':'×', 'X':'×', '/':'÷', '-':'−', ',':'.', 'Enter':'=', 'Backspace':'B', 'Delete':'C', 'c':'C', 'C':'C'};
+  const k = map[e.key] || e.key;
+  if (/^[0-9.%=+−×÷BC]$/.test(k)){ e.preventDefault(); calcPress(k); }
+});
+
 /* ---------- backup / restore ---------- */
 $('bkExport').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify({debts, currency, countryCode}, null, 1)], {type:'application/json'});

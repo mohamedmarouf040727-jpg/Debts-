@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فحص وتحديث التطبيق</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#14263a;--muted:#63748a;--ok:#0d7a5f;--bad:#c2412d;--line:#d9e0e7;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1822;--card:#182533;--ink:#e8eef4;--muted:#8fa2b6;--ok:#4cd1a8;--bad:#ff8a76;--line:#2a3a4b;color-scheme:dark}}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.7}
+.box{max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+h1{font-size:22px;margin:0 0 12px}
+ul{list-style:none;margin:0 0 14px;padding:0}
+li{padding:8px 0;border-bottom:1px solid var(--line)}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.msg{border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.msg.ok{background:rgba(13,122,95,.12)}.msg.bad{background:rgba(194,65,45,.12)}
+a.go{display:block;text-align:center;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;padding:14px;border-radius:10px;font-size:18px}
+small{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>فحص وتحديث التطبيق</h1>
+  <ul id="log"></ul>
+  <div id="out"></div>
+  <small>الصفحة دي بتمسح النسخة القديمة المخزنة في المتصفح بس. ديونك وبياناتك مش بتتمس.</small>
+</div>
+<script>
+const log = (text, cls) => { const li = document.createElement('li'); li.textContent = text; if (cls) li.className = cls; document.getElementById('log').appendChild(li); };
+(async () => {
+  try {
+    const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
+    for (const r of regs) await r.unregister();
+    log('اتشالت النسخة القديمة المخزنة (' + regs.length + ')', 'ok');
+  } catch(e){ log('معرفتش أشيل النسخة القديمة', 'bad'); }
+  try {
+    const ks = window.caches ? await caches.keys() : [];
+    for (const k of ks) await caches.delete(k);
+    log('اتمسح الكاش القديم (' + ks.length + ')', 'ok');
+  } catch(e){ log('معرفتش أمسح الكاش', 'bad'); }
+
+  let text = '';
+  try {
+    const res = await fetch('index.html?check=' + Date.now(), {cache: 'no-store'});
+    if (!res.ok) throw new Error(res.status);
+    text = await res.text();
+  } catch(e){
+    log('معرفتش أقرا ملف index.html من الموقع. اتأكد إنك متصل بالنت وإن الملف مرفوع.', 'bad');
+    return;
+  }
+  const calc = text.includes('id="calcOpen"');
+  const edit = text.includes('openEdit');
+  const ver = (text.match(/الإصدار\s*(\d+)/) || [])[1];
+  log('الملف المرفوع على الموقع، الآلة الحاسبة: ' + (calc ? 'موجودة ✓' : 'مش موجودة ✗'), calc ? 'ok' : 'bad');
+  log('الملف المرفوع على الموقع، تعديل الفاتورة: ' + (edit ? 'موجود ✓' : 'مش موجود ✗'), edit ? 'ok' : 'bad');
+  log('رقم الإصدار المرفوع: ' + (ver || 'قديم (مفيش رقم)'), ver ? 'ok' : 'bad');
+
+  const out = document.getElementById('out');
+  if (calc && edit){
+    out.innerHTML = '<div class="msg ok">الملف المرفوع صح. دوس على الزرار وافتح التطبيق، المفروض التعديلات تظهر.</div><a class="go" href="index.html?fresh=' + Date.now() + '">افتح التطبيق</a>';
+  } else {
+    out.innerHTML = '<div class="msg bad">الملف index.html المرفوع على GitHub لسه قديم. الكاش مش هو المشكلة. ارفع ملف index.html الجديد من الفولدر اللي فكيته، واتأكد إن اسمه index.html بالظبط (مش index (1).html) وإنه في الصفحة الرئيسية للمستودع مش جوه فولدر. بعدها افتح الصفحة دي تاني.</div>';
+  }
+})();
+</script>
+</body>
+</html>
